@@ -1,0 +1,78 @@
+app:
+  id: ari:cloud:ecosystem::app/8fb10a64-ead1-4efc-a5a5-7f66df3c41b6
+  runtime:
+    architecture: arm64
+    memoryMB: 256
+    name: nodejs22.x
+modules:
+  rovo:agent:
+    - key: forge-rovo-guardrail-queues
+      name: JSM Queue Guardrail Agent
+      description: Assess the quality of queue definitions
+      actions:
+        - fetch-queues
+      conversationStarters:
+        - Assess the quality of the queues on this service desk
+      prompt: resource:agent-prompts;agent-instructions.md
+  action:
+    - key: fetch-queues
+      name: Fetch queues for service desk in a project
+      description: >
+        For a given project key,
+        extract queues and their JQL queries
+        as content
+      actionVerb: GET
+      function: fetchServiceDesk
+      inputs:
+        projectKey:
+          title: Project Key
+          type: string
+          description: project key to extract
+          required: true
+    - key: list-queries
+      name: Fetch queries for each queue in a service desk
+      description: >
+        For a given service desk,
+        extract queues and their JQL queries
+        as content
+      actionVerb: GET
+      function: listQueries
+      inputs:
+        serviceDeskId:
+          title: Service Desk ID
+          type: string
+          description: service desk to extract
+          required: true
+  trigger:
+    - key: trigger-lifecycle
+      events:
+        - avi:forge:installed:app
+        - avi:forge:upgraded:app
+      function: lifecycle-handler
+  webtrigger:
+    - key: dev-trigger
+      function: trigger
+      response:
+        type: dynamic
+  function:
+    - key: trigger
+      handler: index.trigger
+    - key: lifecycle-handler
+      handler: index.lifecycle
+    - key: fetchServiceDesk
+      handler: index.fetchServiceDeskWithQueues
+    - key: listQueries
+      handler: index.listQueriesForQueues
+resources:
+  - key: agent-prompts
+    path: prompts
+permissions:
+  scopes:
+    # servicedesk
+    # granular: - read:servicedesk:jira-service-management
+    - read:servicedesk-request
+    # servicedesk/queue
+    # granular: read:queue:jira-service-management, read:user:jira, read:jql:jira
+    - read:jira-work
+    # rovo action
+    - read:chat:rovo

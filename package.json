@@ -1,0 +1,37 @@
+{
+  "name": "forge-rovo-guardrail-queues",
+  "version": "0.0.0",
+  "description": "a sample forge app with rovo-agent module",
+  "main": "index.js",
+  "private": true,
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@forge/api": "^5.3",
+    "jmespath": "^0.16",
+    "zod": "^3.25"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.2.2",
+    "@types/jmespath": "^0.15.2",
+    "@types/node": "22",
+    "tsx": "^4.20.5",
+    "typescript": "^5.9.2",
+    "vitest": "^3.2.4",
+    "yaml": "^2.8.1"
+  },
+  "scripts": {
+    "check": "biome check --write",
+    "format": "biome format --write",
+    "lint": "biome lint",
+    "changelog": "git cliff",
+    "eval": "promptfoo eval",
+    "view": "promptfoo view",
+    "build": "tsc",
+    "clean": "rm -rf ./dist",
+    "test": "vitest",
+    "actiontypes": "tsx ./scripts/actiontypes.ts && biome format --write"
+  },
+  "engines": {
+    "node": "22.19.0"
+  }
+}
